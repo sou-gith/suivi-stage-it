@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi de stage IT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("suivi-stage-it-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+<style>
+:root{color-scheme:light;--bg:#FBF8F4;--bg2:#F4EEFF;--card:#FFFFFF;--ink:#1F1A2E;--mute:#6E6884;--line:#ECE5F6;--vio:#7C3AED;--acc:#7C3AED;--hot:#FF6B4A;--ok:#12B886;--sel:#F4EEFF;--hotbg:#FFF3EF;--glow:.16;--mono:"JetBrains Mono",Consolas,monospace}
+:root[data-theme=dark]{color-scheme:dark;--bg:#16131E;--bg2:#272037;--card:#1F1B29;--ink:#E4DFEE;--mute:#9890AB;--line:#2F2941;--vio:#8B5CF6;--acc:#B49CF7;--hot:#F08A72;--ok:#4CC79E;--sel:#2A2340;--hotbg:#2E1F22;--glow:.10}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;background:var(--bg);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(600px 320px at 85% -40px,rgb(124 58 237/var(--glow)),transparent 70%),radial-gradient(500px 300px at 5% 0,rgb(255 107 74/var(--glow)),transparent 70%)}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.prompt{display:inline-block;font:600 12px var(--mono);color:var(--vio);background:var(--bg2);border-radius:99px;padding:5px 12px;margin:0 0 12px}
+.prompt i{display:inline-block;width:8px;height:15px;background:var(--acc);vertical-align:-2px;margin-left:4px;font-style:normal;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.prompt i{animation:none}}
+h1{font:700 clamp(32px,5vw,50px)/1.05 Inter,system-ui,sans-serif;margin:0;letter-spacing:-.03em}
+h1 em{font-style:normal;color:var(--vio)}
+h2{font:600 13px var(--mono);margin:0;text-transform:uppercase;letter-spacing:.08em;color:var(--acc)}
+.sub{color:var(--mute);margin:8px 0 0;font-family:var(--mono);font-size:13px}
+.head{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between}
+.kpis{display:flex;flex-wrap:wrap;gap:10px}
+.kpi{border:1px solid var(--line);background:var(--card);box-shadow:0 2px 10px rgb(124 58 237/.06);border-radius:10px;padding:10px 14px;min-width:96px}
+.kpi b{display:block;font:500 clamp(24px,3.4vw,32px)/1 var(--mono);font-variant-numeric:tabular-nums}
+.kpi span{font:12px var(--mono);color:var(--mute)}
+.kpi.hot{border-color:var(--hot);background:var(--hotbg)}
+#theme{position:absolute;top:clamp(22px,4vw,48px);right:max(5vw,16px)}
+header{position:relative}
+:root[data-theme=dark] button.hot{color:#1F1B29}
+:root[data-theme=dark] h1 em{color:var(--acc)}
+.prompt{color:var(--acc)!important}.kpi.hot b{color:var(--hot)}
+.fig{position:relative;height:180px;margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 2px 14px rgb(124 58 237/.06)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig circle{cursor:pointer}
+main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:960px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 14px rgb(124 58 237/.06)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px}
+.sect+.sect{margin-top:22px}
+.row{display:grid;grid-template-columns:minmax(0,1.6fr) auto minmax(0,1.2fr) auto;gap:6px 14px;align-items:center;padding:10px 8px;border-top:1px solid var(--line);border-radius:8px}
+.row.sel{background:var(--sel);box-shadow:inset 3px 0 0 var(--vio)}
+.row.closed .name{color:var(--mute)}
+.row.due .when{color:var(--hot);font-weight:500}
+.name{all:unset;cursor:pointer;font-weight:500;display:block;border-radius:6px}
+.name:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.name small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.when{font:13px var(--mono);color:var(--mute)}
+.acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) auto}.when{grid-column:1/-1}.acts{grid-column:1/-1;justify-content:flex-start}}
+.badge{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:6px;border:1px solid var(--line);white-space:nowrap;color:var(--mute)}
+.s-envoyee,.s-relancee{border-color:var(--acc);color:var(--acc)}
+.s-entretien{background:var(--vio);border-color:var(--vio);color:#fff}
+.s-acceptee{background:var(--ok);border-color:var(--ok);color:#fff}
+.s-refus{text-decoration:line-through}
+button{font:500 14px Inter,system-ui,sans-serif;min-height:42px;padding:0 15px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+button:hover{border-color:var(--acc)}
+button.sm{min-height:34px;padding:0 11px;font-size:13px}
+button.pri{background:var(--vio);border-color:var(--vio);color:#fff}
+button.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 12px;min-height:42px;width:100%}
+textarea{resize:vertical;line-height:1.55;font-family:var(--mono);font-size:13.5px}
+label{font-size:13px;color:var(--mute);display:block}
+label>input,label>select,label>textarea{margin-top:4px}
+.empty{color:var(--mute);padding:14px 8px;border-top:1px solid var(--line);font-size:14px}
+.empty b{color:var(--ink)}
+.msg{position:sticky;top:16px}
+@media(max-width:960px){.msg{position:static}}
+.msg h3{margin:0;font-size:20px;font-weight:600}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:2px}
+.tabs button{flex:none}
+.tabs button[aria-pressed=true]{background:var(--vio);border-color:var(--vio);color:#fff}
+.contact{font-size:13px;color:var(--mute);margin-top:4px;overflow-wrap:anywhere}
+.contact a{color:var(--acc)}
+#body{min-height:300px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.modal{position:fixed;inset:0;background:rgb(31 26 46/.45);display:grid;place-items:center;padding:16px;z-index:10}
+.modal form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.modal h3{margin:0;font:700 18px var(--mono)}
+.modal .full{grid-column:1/-1}
+@media(max-width:560px){.modal form{grid-template-columns:minmax(0,1fr)}}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100% - 32px);font:13px var(--mono)}
+.toast button{background:transparent;color:var(--bg);border-color:transparent;text-decoration:underline}
+footer details{border-top:1px solid var(--line);padding:12px 0}
+footer summary{cursor:pointer;font:500 13px var(--mono);color:var(--acc);min-height:30px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:10px}
+.note{font-size:13px;color:var(--mute)}
+#save{font:12px var(--mono);color:var(--mute)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.row{transition:background .2s}}
+</style>
+</head>
+<body>
+<header class="band"><button class="sm" id="theme" data-act="theme"></button><div class="wrap">
+  <div class="head">
+    <div>
+      <p class="prompt">~/stage $ go<i></i></p>
+      <h1>Ton stage, <em>étape par étape</em></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="fig"><svg id="scale" role="img" aria-label="Frise des relances jusqu'au début du stage"></svg></div>
+</div></header>
+
+<main class="wrap band" style="padding-top:4px">
+  <section>
+    <div class="panel sect">
+      <div class="bar"><h2>// À relancer aujourd'hui</h2></div>
+      <div id="due"></div>
+    </div>
+    <div class="panel sect">
+      <div class="bar">
+        <h2>// Candidatures</h2>
+        <button class="pri" data-act="add">+ Ajouter</button>
+      </div>
+      <div class="bar" style="flex-wrap:nowrap">
+        <input id="q" type="search" placeholder="Chercher une entreprise…" aria-label="Chercher">
+        <select id="filt" aria-label="Filtrer" style="width:auto;flex:none">
+          <option value="actives">En cours</option><option value="tout">Toutes</option>
+          <option value="a_envoyer">À envoyer</option><option value="envoyee">Envoyées</option>
+          <option value="relancee">Relancées</option><option value="entretien">Entretiens</option>
+          <option value="closes">Terminées</option>
+        </select>
+      </div>
+      <div id="all"></div>
+    </div>
+  </section>
+  <aside class="panel msg" id="msg"></aside>
+</main>
+
+<footer class="wrap band" style="padding-top:0">
+  <p id="save">—</p>
+  <details id="reg"><summary>&gt; Mes infos et réglages</summary>
+    <div class="grid2">
+      <label>Prénom et nom<input id="p-nom" autocomplete="name"></label>
+      <label>Accords des messages<select id="p-genre"><option value="f">Au féminin (ravie, intéressée…)</option><option value="m">Au masculin (ravi, intéressé…)</option><option value="n">Neutre</option></select></label>
+      <label>Téléphone<input id="p-tel" inputmode="tel" autocomplete="tel"></label>
+      <label>E-mail<input id="p-email" type="email" autocomplete="email"></label>
+      <label>Formation (nom complet)<input id="p-formation" placeholder="ex. BTS SIO option SISR"></label>
+      <label>Sigle de la formation<input id="p-sigle" placeholder="ex. BTS SIO, TSSR, BUT R&amp;T"></label>
+      <label>École ou organisme<input id="p-ecole"></label>
+      <label>Domaine visé<input id="p-domaine" placeholder="ex. le développement web"></label>
+      <label>Début du stage<input id="p-debut" type="date"></label>
+      <label>Fin du stage<input id="p-fin" type="date"></label>
+      <label>Relancer après (jours)<input id="p-delai" type="number" min="2" max="30"></label>
+    </div>
+    <label style="margin-top:12px">Une phrase sur ton parcours (facultatif, ajoutée au mail de candidature)<input id="p-parcours" placeholder="ex. Avant ça, j'ai fait un an de support en entreprise."></label>
+    <p class="note">Ces infos remplissent tous les messages. Elles restent dans ton navigateur.</p>
+  </details>
+  <details><summary>&gt; Sauvegarde (copier / importer)</summary>
+    <p class="note">Ta liste est gardée dans ce navigateur, sur cet appareil. Pour la retrouver ailleurs, copie tes données dans une note, puis importe-les.</p>
+    <div class="row2"><button class="sm" data-act="export">Copier toutes mes données</button></div>
+    <label style="margin-top:10px">Coller des données à importer<textarea id="imp" rows="3"></textarea></label>
+    <div class="row2"><button class="sm" data-act="import">Importer</button></div>
+  </details>
+</footer>
+
+<div class="modal" id="modal" hidden><form id="form" novalidate>
+  <h3 class="full" id="f-title">Candidature</h3>
+  <label class="full">Entreprise *<input name="nom" required></label>
+  <label>Poste ou service<input name="poste" placeholder="ex. support, réseau, dev"></label>
+  <label>Personne à contacter<input name="contact" placeholder="ex. M. Dupont"></label>
+  <label>E-mail<input name="email" type="email"></label>
+  <label>Téléphone<input name="tel" inputmode="tel"></label>
+  <label>Envoyée par<select name="canal"><option>E-mail</option><option>Formulaire</option><option>Site d'offres</option><option>LinkedIn</option><option>Sur place</option><option>Téléphone</option><option>Courrier</option></select></label>
+  <label>Statut<select name="statut"><option value="a_envoyer">À envoyer</option><option value="envoyee">Envoyée</option><option value="relancee">Relancée</option><option value="entretien">Entretien</option><option value="refus">Refus</option><option value="acceptee">Acceptée</option></select></label>
+  <label>Date d'envoi<input name="envoi" type="date"></label>
+  <label>Prochaine relance<input name="prochaine" type="date"></label>
+  <label>Date d'entretien<input name="entretien" type="date"></label>
+  <label>Relances déjà faites<input name="relances" type="number" min="0" max="9"></label>
+  <label class="full">Notes<textarea name="notes" rows="3"></textarea></label>
+  <div class="full row2" style="justify-content:space-between">
+    <button type="button" class="sm" data-act="del" id="f-del">Supprimer</button>
+    <span class="row2" style="margin:0"><button type="button" data-act="cancel">Annuler</button><button type="submit" class="pri">Enregistrer</button></span>
+  </div>
+</form></div>
+
+<div class="toast" id="toast" hidden><span id="toast-t"></span><button class="sm" data-act="undo" id="toast-u">Annuler</button></div>
+
+<script type="application/json" id="data">{"updated":0,"profil":{"nom":"","genre":"f","tel":"","email":"","formation":"","sigle":"","ecole":"","domaine":"","debut":"","fin":"","parcours":"","delai":7},"items":[]}</script>
+
+<script>
+{
+const LS='suivi-stage-it-v1';
+const BASE=JSON.parse(document.getElementById('data').textContent);
+let S=BASE;
+try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l&&Array.isArray(l.items))S=l}catch(e){}
+const DEF={poste:'',contact:'',email:'',tel:'',canal:'E-mail',statut:'a_envoyer',envoi:'',prochaine:'',entretien:'',relances:0,dernier:'',notes:''};
+S.profil={...BASE.profil,...(S.profil||{})};
+S.items=(S.items||[]).map(c=>({...DEF,...c}));
+const STAT={a_envoyer:'À envoyer',envoyee:'Envoyée',relancee:'Relancée',entretien:'Entretien',refus:'Refus',acceptee:'Acceptée'};
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const TODAY=iso(new Date());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const fmt=s=>s?parse(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'—';
+const fmtL=s=>parse(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=()=>S.profil;
+const g=(m,f,n)=>P().genre==='m'?m:P().genre==='n'?(n??m):f;
+const NOM=()=>P().nom||'[Prénom Nom]';
+const FORM=()=>P().formation?P().formation+(P().sigle?` (${P().sigle})`:''):(P().sigle||'[ta formation]');
+const SIG=()=>P().sigle||'informatique';
+const DOM=()=>P().domaine||"l'informatique";
+function periode(){
+  const p=P();if(!okDate(p.debut)||!okDate(p.fin))return 'dans le cadre de ma formation';
+  const y1=p.debut.slice(0,4),y2=p.fin.slice(0,4);
+  return `du ${fmtL(p.debut)}${y1!==y2?' '+y1:''} au ${fmtL(p.fin)} ${y2}`;
+}
+function periodeC(){const p=P();if(!okDate(p.debut)||!okDate(p.fin))return '';const f=s=>s.slice(8)+'/'+s.slice(5,7);return ` – du ${f(p.debut)} au ${f(p.fin)}/${p.fin.slice(0,4)}`}
+const closed=c=>c.statut==='refus'||c.statut==='acceptee';
+const isDue=c=>!closed(c)&&c.statut!=='a_envoyer'&&c.statut!=='entretien'&&c.prochaine&&c.prochaine<=TODAY;
+const byId=id=>S.items.find(c=>c.id===id);
+let sel=null,tab=null,undo=null,SAMPLE=null,editId=null,delArm=false;
+try{const u=JSON.parse(sessionStorage.getItem(LS+'-ui')||'{}');sel=u.sel||null;if(u.filt)$('filt').value=u.filt}catch(e){}
+const keepUi=()=>{try{sessionStorage.setItem(LS+'-ui',JSON.stringify({sel,filt:$('filt').value}))}catch(e){}};
+
+function rank(c){if(isDue(c))return 0;if(c.statut==='entretien')return 1;if(c.statut==='a_envoyer')return 3;if(closed(c))return 4;return 2}
+const sorted=a=>[...a].sort((x,y)=>rank(x)-rank(y)||(x.prochaine||'9').localeCompare(y.prochaine||'9')||x.nom.localeCompare(y.nom,'fr'));
+function when(c){
+  if(c.statut==='a_envoyer')return 'pas encore envoyée';
+  if(c.statut==='entretien')return c.entretien?'entretien le '+fmt(c.entretien):'entretien à caler';
+  if(closed(c))return c.statut==='acceptee'?'stage trouvé ✓':'réponse négative';
+  if(!c.prochaine)return 'envoyée le '+fmt(c.envoi);
+  const n=diff(TODAY,c.prochaine);
+  return n<0?`en retard de ${-n} j · ${fmt(c.prochaine)}`:n===0?'à relancer aujourd’hui':`relance dans ${n} j · ${fmt(c.prochaine)}`;
+}
+function rowHTML(c){
+  let a='';
+  if(c.statut==='a_envoyer')a+=`<button class="sm" data-act="sent">Envoyée…</button>`;
+  if(c.statut==='envoyee'||c.statut==='relancee')a+=`<button class="sm${isDue(c)?' hot':''}" data-act="done">Relance faite</button>`;
+  a+=`<button class="sm" data-act="edit">Modifier</button>`;
+  const sub=[c.poste,c.canal&&c.statut!=='a_envoyer'?c.canal:'',c.relances?c.relances+' relance'+(c.relances>1?'s':''):''].filter(Boolean).join(' · ');
+  return `<div class="row${isDue(c)?' due':''}${closed(c)?' closed':''}${c.id===sel?' sel':''}" data-id="${esc(c.id)}">
+  <button class="name" data-act="select">${esc(c.nom)}<small>${esc(sub)}</small></button>
+  <span class="badge s-${esc(c.statut)}">${esc(STAT[c.statut]||'')}</span>
+  <span class="when">${esc(when(c))}</span><span class="acts">${a}</span></div>`;
+}
+function renderLists(){
+  const due=sorted(S.items.filter(isDue));
+  if(due.length)$('due').innerHTML=due.map(rowHTML).join('');
+  else{
+    const next=sorted(S.items.filter(c=>!closed(c)&&c.prochaine&&c.prochaine>TODAY&&c.statut!=='a_envoyer'))[0];
+    const nb=S.items.filter(c=>c.statut==='a_envoyer').length;
+    $('due').innerHTML=`<p class="empty">Rien à relancer aujourd’hui, profites-en pour envoyer une nouvelle candidature. ${next?`Prochaine relance : <b>${esc(next.nom)}</b>, le ${esc(fmtL(next.prochaine))}.`:nb?`Quand tu envoies une candidature, clique sur « Envoyée… » : la relance se calcule toute seule.`:S.items.length?'':'Ajoute les entreprises que tu vises avec « + Ajouter ».'}</p>`;
+  }
+  const q=$('q').value.trim().toLowerCase(),f=$('filt').value;
+  const list=sorted(S.items.filter(c=>{
+    if(q&&!(c.nom+' '+c.poste+' '+c.contact).toLowerCase().includes(q))return false;
+    if(f==='tout')return true;if(f==='actives')return !closed(c);if(f==='closes')return closed(c);return c.statut===f}));
+  $('all').innerHTML=list.length?list.map(rowHTML).join(''):`<p class="empty">${S.items.length?'Aucune candidature ici.':'Ta liste est vide : clique sur « + Ajouter » pour commencer.'}</p>`;
+}
+function renderKpis(){
+  const n=k=>S.items.filter(k).length;
+  const k=[[n(isDue),'à relancer',1],[n(c=>(c.statut==='envoyee'||c.statut==='relancee')&&!isDue(c)),'en attente'],[n(c=>c.statut==='entretien'),'entretiens'],[n(c=>c.statut==='a_envoyer'),'à envoyer']];
+  if(okDate(P().debut)){const d=diff(TODAY,P().debut);k.push([d>0?d:0,'jours restants'])}
+  $('kpis').innerHTML=k.map(([v,l,h])=>`<div class="kpi${h&&v?' hot':''}"><b>${v}</b><span>${l}</span></div>`).join('');
+  const s=P().sigle?`stage ${P().sigle}`:'stage IT';
+  $('sub').textContent=okDate(P().debut)&&okDate(P().fin)?`${s} · ${periode()}`:`${s} · indique tes dates dans « Mes infos »`;
+}
+const svg=$('scale');
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const narrow=W<520,start=addDays(TODAY,-7),hasStage=okDate(P().debut)&&diff(TODAY,P().debut)>21;
+  const end=hasStage?P().debut:addDays(TODAY,45),tot=diff(start,end),Pd=narrow?14:24,base=H-46;
+  const x=s=>Pd+diff(start,s)/tot*(W-2*Pd);
+  const F='font-family="JetBrains Mono,monospace"';
+  let o=`<line x1="${Pd}" x2="${W-Pd}" y1="${base}" y2="${base}" stroke="var(--ink)" stroke-opacity=".5" stroke-width="1.5"/>`;
+  for(let i=0;i<=tot;i++){
+    const s=addDays(start,i),d=parse(s),X=x(s).toFixed(1);
+    if(d.getDate()===1)o+=`<line x1="${X}" x2="${X}" y1="${base}" y2="${base+18}" stroke="var(--ink)"/><text ${F} x="${+X+4}" y="${base+32}" font-size="12" font-weight="500" fill="var(--ink)">${d.toLocaleDateString('fr-FR',{month:narrow?'short':'long'})}</text>`;
+    else if(d.getDay()===1)o+=`<line x1="${X}" x2="${X}" y1="${base}" y2="${base+8}" stroke="var(--mute)"/>${narrow?'':`<text ${F} x="${X}" y="${base+22}" font-size="11" text-anchor="middle" fill="var(--mute)">${d.getDate()}</text>`}`;
+  }
+  const xe=x(end);
+  if(hasStage)o+=`<line x1="${xe}" x2="${xe}" y1="22" y2="${base}" stroke="var(--ok)" stroke-dasharray="3 3"/><text ${F} x="${xe-6}" y="16" font-size="12" text-anchor="end" font-weight="500" fill="var(--ok)">début du stage</text>`;
+  const xt=x(TODAY);
+  o+=`<line x1="${xt}" x2="${xt}" y1="22" y2="${base+8}" stroke="var(--hot)" stroke-width="2"/><text ${F} x="${xt+6}" y="16" font-size="12" font-weight="700" fill="var(--hot)">aujourd’hui</text>`;
+  const stack={};
+  sorted(S.items.filter(c=>!closed(c)&&c.statut!=='a_envoyer')).forEach(c=>{
+    let s=c.statut==='entretien'?(c.entretien||''):c.prochaine;if(!okDate(s))return;
+    if(s<TODAY)s=TODAY;if(s>end)s=end;
+    const k=Math.round(x(s)/12);stack[k]=(stack[k]||0)+1;
+    const cy=base-12-(stack[k]-1)*16;if(cy<30)return;
+    const hot=isDue(c),ent=c.statut==='entretien';
+    o+=`<circle data-id="${esc(c.id)}" cx="${x(s).toFixed(1)}" cy="${cy}" r="${c.id===sel?7:6}" fill="${hot?'var(--hot)':ent?'var(--bg)':'var(--acc)'}" stroke="${ent?'var(--acc)':'var(--card)'}" stroke-width="2"><title>${esc(c.nom)} — ${esc(when(c))}</title></circle>`;
+  });
+  svg.innerHTML=o;
+}
+new ResizeObserver(draw).observe(svg);
+
+const pub=c=>/mairie|agglom|hospitalier|hôpita|départem|communes|région|préfecture|lycée|collège|université/i.test(c.nom);
+function greet(c){return c.contact?`Bonjour ${c.contact},`:'Madame, Monsieur,'}
+function sentP(c){return c.envoi?`le ${fmtL(c.envoi)}`:'récemment'}
+function canalP(c){return {Formulaire:' via votre formulaire de contact',"Site d'offres":' via votre offre en ligne',LinkedIn:' via LinkedIn','Sur place':' en main propre',Courrier:' par courrier','E-mail':' par e-mail'}[c.canal]||''}
+function sig(){const p=P();return [NOM(),p.tel,p.email].filter(Boolean).join('\n')}
+function sigL(){const p=P();return [NOM(),p.tel,p.email].filter(Boolean).join(' – ')}
+const ecole=()=>P().ecole||'[école ou organisme]';
+const parcours=()=>P().parcours?P().parcours.trim().replace(/([^.!?])$/,'$1.')+' ':'';
+const TPL={
+  cand:{l:'Candidature',o:c=>`Demande de stage ${SIG()}${periodeC()}`,b:c=>`Bonjour,\n\nJe m'appelle ${NOM()} et je suis en formation ${FORM()} chez ${ecole()}. Dans le cadre de cette formation, je cherche un stage ${periode()}.\n\n${parcours()}Ce qui me plaît le plus, c'est ${DOM()}, et j'aimerais beaucoup découvrir ${pub(c)?'le travail de votre service informatique':`le travail d'une équipe comme la vôtre chez ${c.nom}`}.\n\nJe vous joins mon CV. Si ma demande vous intéresse, ${g("je serais ravi d'en discuter","je serais ravie d'en discuter","j'aurais plaisir à en discuter")} avec vous, par téléphone ou lors d'un rendez-vous.\n\nMerci d'avance pour votre réponse, et bonne journée.\n\n${sig()}`},
+  candf:{l:'Candidature courte',o:null,b:c=>`Bonjour, je suis en formation ${FORM()} chez ${ecole()} et je cherche un stage ${periode()}. ${g('Je serais très intéressé de le faire chez vous.','Je serais très intéressée de le faire chez vous.',"Faire ce stage chez vous m'intéresserait beaucoup.")} Je peux vous envoyer mon CV par mail si vous le souhaitez. Merci et bonne journée ! ${sigL()}`},
+  r1:{l:'1re relance',o:c=>`Candidature de stage ${SIG()}${periodeC()}`,b:c=>`${greet(c)}\n\nJe vous ai envoyé ma candidature ${sentP(c)}${canalP(c)} pour un stage en informatique dans le cadre de ma formation ${P().sigle||FORM()}, ${periode()}.\n\nUn stage chez ${c.nom} m'intéresse toujours beaucoup. Je reste disponible si vous souhaitez échanger ou me rencontrer.\n\nBien cordialement,\n${sig()}`},
+  r2:{l:'2e relance',o:c=>`Candidature de stage ${SIG()} – ${NOM()}`,b:c=>`${greet(c)}\n\nJe reviens vers vous concernant ma candidature de stage (${periode()}), envoyée ${sentP(c)}${c.dernier?` et relancée le ${fmtL(c.dernier)}`:''}.\n\nSi un stage n’est pas envisageable, un court retour de votre part m’aiderait à organiser ma recherche. Et si une autre personne s’occupe de ce sujet, ${g('je vous serais reconnaissant','je vous serais reconnaissante','je vous remercie par avance')} de me transmettre ses coordonnées.\n\nMerci pour votre temps.\n\nBien cordialement,\n${sig()}`},
+  tel:{l:'Appel',o:null,b:c=>`« Bonjour, ${NOM()} à l’appareil. Je vous appelle au sujet d’une candidature de stage que j’ai envoyée ${sentP(c)}. Pourrais-je parler à ${c.contact||'la personne qui s’occupe des stages ou du service informatique'}, s’il vous plaît ? »\n\nUne fois la bonne personne au téléphone :\n« Je suis en formation ${P().sigle||FORM()} chez ${ecole()} et je cherche un stage ${periode()}. Je voulais savoir si vous aviez pu regarder ma candidature, et si un stage dans votre équipe serait envisageable. »\n\nSi on te demande de rappeler : « Très bien, quand puis-je vous recontacter ? »\n\nÀ noter pendant l’appel :\n– nom de la personne :\n– réponse :\n– date pour rappeler :`},
+  form:{l:'Relance formulaire',o:null,b:c=>`Bonjour,\n\nJe vous ai adressé ${sentP(c)} une candidature pour un stage en informatique (${P().sigle||FORM()}), ${periode()}. Ma candidature a-t-elle pu être étudiée ? Je reste disponible pour un échange ou un entretien.\n\nMerci par avance,\n${sigL()}`},
+  merci:{l:'Après entretien',o:c=>`Merci pour notre entretien`,b:c=>`${greet(c)}\n\nJe vous remercie pour l’entretien ${c.entretien?`du ${fmtL(c.entretien)}`:'que vous m’avez accordé'}. Notre échange m'a donné encore plus envie de faire mon stage chez ${c.nom}.\n\nJe reste à votre disposition pour toute information complémentaire.\n\nBien cordialement,\n${sig()}`}
+};
+function autoTab(c){if(c.statut==='a_envoyer')return c.canal==='Formulaire'?'candf':'cand';if(c.statut==='entretien')return 'merci';if(c.canal==='Formulaire')return 'form';if(c.relances>=2)return 'tel';if(c.relances===1)return 'r2';return 'r1'}
+function renderMsg(){
+  const c=sel&&byId(sel),m=$('msg');
+  if(!P().nom){m.innerHTML=`<h2>// Bienvenue</h2><p style="margin:10px 0 14px">Commence par remplir ton nom, ta formation et tes dates de stage : ils remplissent automatiquement tous les messages.</p><button class="pri" data-act="infos">Remplir mes infos</button><p class="note" style="margin-top:14px">Tes données restent dans ton navigateur : personne d’autre ne les voit.</p>`;return}
+  if(!c){m.innerHTML=`<h2>// Messages</h2><p class="note" style="font-size:14px;margin-top:10px">Choisis une candidature dans la liste : le message se prépare tout seul (candidature, relances, appel, formulaire ou remerciement après entretien).</p>`;return}
+  const t=tab||autoTab(c),T=TPL[t];
+  const ct=[c.contact,c.email,c.tel].filter(Boolean);
+  m.innerHTML=`<h3>${esc(c.nom)}</h3>
+  <p class="contact">${ct.length?esc(ct.join(' · ')):'Pas de contact enregistré'}${c.email?` · <a href="mailto:${esc(encodeURIComponent(c.email))}">écrire</a>`:''}</p>
+  ${c.notes?`<p class="contact">${esc(c.notes)}</p>`:''}
+  <div class="tabs" role="group" aria-label="Type de message">${Object.entries(TPL).map(([k,v])=>`<button class="sm" data-act="tab" data-t="${k}" aria-pressed="${k===t}">${v.l}</button>`).join('')}</div>
+  ${T.o?`<label>Objet<input id="obj"></label>`:''}
+  <label style="margin-top:10px">${t==='tel'?'Script d’appel':'Message'}<textarea id="body" rows="14"></textarea></label>
+  <div class="row2">
+    <button class="pri" data-act="copy">Copier le message</button>
+    ${T.o?`<button data-act="copyo">Copier l’objet</button>`:''}
+    <button data-act="ai" id="ai" ${SAMPLE?'':'hidden'}>Reformuler avec Claude</button>
+    ${c.statut==='a_envoyer'?`<button class="hot" data-act="sent">Marquer envoyée</button>`:''}
+    ${(c.statut==='envoyee'||c.statut==='relancee')?`<button class="hot" data-act="done">Relance faite</button>`:''}
+  </div>
+  <p class="note" id="mnote"></p>`;
+  if(T.o)$('obj').value=T.o(c);
+  $('body').value=T.b(c);
+}
+function render(){renderKpis();renderLists();draw();renderMsg();keepUi()}
+
+function setSave(t){$('save').textContent=t}
+function commit(msg,snap){
+  S.updated=Date.now();
+  let ok=true;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){ok=false}
+  render();
+  setSave(ok?'> enregistré dans ce navigateur':'Ton navigateur bloque l’enregistrement : copie tes données (Sauvegarde) avant de fermer.');
+  if(msg)toast(msg,snap);
+}
+let toastT;
+function toast(t,snap){
+  undo=snap||null;$('toast-t').textContent=t;$('toast-u').hidden=!snap;$('toast').hidden=false;
+  clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;undo=null},5000);
+}
+const snapshot=()=>JSON.stringify(S);
+
+function openForm(c,preset){
+  editId=c?c.id:null;delArm=false;
+  const f=$('form'),v={...DEF,...(c||{}),...(preset||{})};
+  for(const k of Object.keys(DEF).concat('nom'))if(f.elements[k])f.elements[k].value=v[k]??'';
+  $('f-title').textContent=c?c.nom:'Nouvelle candidature';
+  $('f-del').hidden=!c;$('f-del').textContent='Supprimer';
+  $('modal').hidden=false;
+  (preset&&preset.envoi?f.elements.envoi:f.elements.nom).focus();
+}
+function closeForm(){$('modal').hidden=true}
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target,nom=f.elements.nom.value.trim();
+  if(!nom){f.elements.nom.focus();return}
+  const snap=snapshot(),d={};
+  for(const k of Object.keys(DEF))d[k]=f.elements[k]?f.elements[k].value.trim():'';
+  d.relances=Math.max(0,parseInt(d.relances)||0);d.nom=nom;
+  if(editId)d.dernier=byId(editId).dernier;
+  if(d.statut==='envoyee'&&!d.envoi)d.envoi=TODAY;
+  if((d.statut==='envoyee'||d.statut==='relancee')&&!d.prochaine)d.prochaine=addDays(d.envoi||TODAY,+P().delai||7);
+  if(editId)Object.assign(byId(editId),d);
+  else{const id='c'+Date.now().toString(36);S.items.push({...DEF,...d,id});sel=id;tab=null}
+  closeForm();commit(editId?'Candidature mise à jour.':'Candidature ajoutée.',snap);
+});
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act],circle[data-id]');if(!b)return;
+  const row=b.closest('[data-id]'),id=row?row.dataset.id:null,c=id&&byId(id),act=b.dataset.act||'select';
+  if(act==='select'){sel=id;tab=null;render();if(innerWidth<960)$('msg').scrollIntoView({behavior:'smooth'})}
+  else if(act==='add')openForm(null);
+  else if(act==='theme'){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('suivi-stage-it-theme',t)}catch(e){}themeBtn()}
+  else if(act==='infos'){$('reg').open=true;$('reg').scrollIntoView({behavior:'smooth'});$('p-nom').focus()}
+  else if(act==='edit')openForm(c);
+  else if(act==='sent')openForm(c||byId(sel),{statut:'envoyee',envoi:TODAY,prochaine:''});
+  else if(act==='cancel')closeForm();
+  else if(act==='del'){
+    if(!delArm){delArm=true;b.textContent='Confirmer la suppression';return}
+    const snap=snapshot();S.items=S.items.filter(x=>x.id!==editId);if(sel===editId)sel=null;closeForm();commit('Candidature supprimée.',snap);
+  }
+  else if(act==='done'){
+    const t=c||byId(sel);if(!t)return;const snap=snapshot();
+    t.relances++;t.dernier=TODAY;t.statut='relancee';t.prochaine=addDays(TODAY,t.relances>=2?10:(+P().delai||7));
+    tab=null;commit(`Relance notée pour ${t.nom}. Prochaine le ${fmt(t.prochaine)}.`,snap);
+  }
+  else if(act==='undo'&&undo){S=JSON.parse(undo);$('toast').hidden=true;undo=null;fillProfil();commit()}
+  else if(act==='tab'){tab=b.dataset.t;renderMsg()}
+  else if(act==='copy'||act==='copyo'){
+    const v=act==='copy'?$('body').value:$('obj').value;
+    try{await navigator.clipboard.writeText(v);$('mnote').textContent=act==='copy'?'Message copié.':'Objet copié.'}
+    catch(err){const el=act==='copy'?$('body'):$('obj');el.select();$('mnote').textContent='Copie bloquée : le texte est sélectionné, fais Ctrl+C.'}
+  }
+  else if(act==='ai'){
+    const t=byId(sel);if(!SAMPLE||!t)return;
+    const ta=$('body'),orig=ta.value;b.disabled=true;$('mnote').textContent='Claude reformule…';
+    try{
+      const r=await SAMPLE(`Tu aides ${g('un étudiant','une étudiante','une personne')} en formation informatique à écrire à une entreprise pour un stage. Réécris le texte ci-dessous pour qu’il sonne naturel et humain, simple et poli (vouvoiement, ${g('accords au masculin pour l’auteur','accords au féminin pour l’autrice','formulations neutres, sans marque de genre pour la personne qui écrit')}). Évite les formules toutes faites. Garde toutes les informations factuelles (noms, dates, formation, coordonnées) sans rien inventer, et garde la même structure. Réponds uniquement avec le texte réécrit, sans objet ni commentaire.\n\nEntreprise : ${t.nom}\n\nTexte :\n${orig}`,{modelTier:'quick',cache:false,onText:({text})=>{ta.value=text}});
+      ta.value=r.text;$('mnote').textContent='Version de Claude — relis-la avant d’envoyer.';
+    }catch(err){ta.value=orig;const k=err&&err.code;if(k==='not_granted'){SAMPLE=null;b.hidden=true;$('mnote').textContent=''}else $('mnote').textContent=k==='rate_limited'?'Trop de demandes, réessaie dans une minute.':'La reformulation n’a pas marché.'}
+    b.disabled=false;
+  }
+  else if(act==='export'){
+    try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Données copiées : colle-les dans une note.')}catch(err){$('imp').value=JSON.stringify(S);$('imp').select();toast('Données placées dans le champ : copie-les avec Ctrl+C.')}
+  }
+  else if(act==='import'){
+    try{const n=JSON.parse($('imp').value);if(!n||!Array.isArray(n.items))throw 0;const snap=snapshot();S={...S,...n,profil:{...BASE.profil,...(n.profil||{})},items:n.items.map(c=>({...DEF,...c,id:String(c.id||'c'+Math.random().toString(36).slice(2))}))};$('imp').value='';fillProfil();commit('Données importées.',snap)}
+    catch(err){toast('Ces données ne sont pas reconnues.')}
+  }
+});
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeForm()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeForm()});
+$('q').addEventListener('input',renderLists);
+$('filt').addEventListener('change',()=>{renderLists();keepUi()});
+const PF={nom:'p-nom',genre:'p-genre',tel:'p-tel',email:'p-email',formation:'p-formation',sigle:'p-sigle',ecole:'p-ecole',domaine:'p-domaine',debut:'p-debut',fin:'p-fin',parcours:'p-parcours',delai:'p-delai'};
+function fillProfil(){for(const [k,id] of Object.entries(PF))$(id).value=P()[k]??''}
+fillProfil();
+for(const [k,id] of Object.entries(PF)){
+  $(id).addEventListener('change',()=>{S.profil[k]=k==='delai'?Math.min(30,Math.max(2,parseInt($(id).value)||7)):$(id).value.trim();commit('Infos enregistrées.')});
+}
+if(!P().nom)$('reg').open=true;
+function themeBtn(){$('theme').textContent=document.documentElement.dataset.theme==='dark'?'☀ Mode clair':'☾ Mode sombre'}
+themeBtn();
+render();
+setSave(S.updated?'> dernier enregistrement : '+new Date(S.updated).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'> tes données s’enregistrent dans ce navigateur');
+if(window.claude&&window.claude.use){
+  window.claude.use('sample').then(s=>{SAMPLE=s;if(s&&$('ai'))$('ai').hidden=false}).catch(()=>{});
+}
+}
+</script></body></html>
