@@ -1,4 +1,3 @@
-
 # suivi-stage-it
 
 Un petit outil pour suivre ses candidatures de stage en informatique, et ne plus oublier de relancer.
@@ -23,7 +22,9 @@ Il marche pour toutes les formations IT : BTS SIO, TSSR, BUT R&T, licence pro, e
 
 Ouvre la page, puis remplis **Mes infos et réglages** en bas.
 
-Tout reste dans ton navigateur (localStorage) : pas de compte, pas de serveur, rien n'est envoyé. Pour changer d'appareil, utilise **Sauvegarde** pour copier puis importer tes données.
+Tout reste dans ton navigateur (localStorage) : pas de compte, pas de serveur, rien n'est envoyé. Personne d'autre que toi ne voit tes candidatures.
+
+> **Pense à sauvegarder.** Si tu vides les données de ton navigateur, ou si tu changes d'appareil, ta liste disparaît. De temps en temps, ouvre **Sauvegarde** en bas de la page, clique sur **Copier toutes mes données** et colle-les dans une note. Pour les récupérer, colle-les dans **Importer**.
 
 ## Lancer en local
 
